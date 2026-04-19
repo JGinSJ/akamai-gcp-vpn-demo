@@ -4,3 +4,4 @@ demo.tfvars
 *.tfstate.backup
 .last-outputs.json
 .venv/
+.env
