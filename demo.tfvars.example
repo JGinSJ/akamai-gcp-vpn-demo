@@ -1,0 +1,21 @@
+# GCP project where all cloud resources are deployed
+gcp_project_id = "your-gcp-project-id"
+
+# GCP region for VPN gateway, Cloud Router, subnet, and probe VM
+gcp_region = "us-central1"
+
+# GCP zone for the e2-micro probe VM (must be within gcp_region)
+gcp_zone = "us-central1-a"
+
+# Akamai (Linode) region for both NVA instances and VPC
+# us-east = Newark, NJ
+akamai_region = "us-east"
+
+# Your workstation IP in CIDR notation — only this IP can SSH to NVAs
+# Find yours: curl -s https://checkip.amazonaws.com
+admin_cidr = "1.2.3.4/32"
+
+# IKEv2 pre-shared key for all 4 IPsec tunnels
+# Generate a strong key: openssl rand -base64 32
+# NEVER commit the real value of this file to version control
+ipsec_psk = "REPLACE_WITH_STRONG_PSK"
