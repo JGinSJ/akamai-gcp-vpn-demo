@@ -15,7 +15,7 @@ resource "linode_vpc_subnet" "subnet" {
 }
 
 # ============================================================
-# NVA-1 — Primary NVA (BGP local-preference 200)
+# NVA-1 — Primary NVA (BGP active path, no AS-path prepend)
 #
 # depends_on google_compute_ha_vpn_gateway.gateway is REQUIRED:
 # GCP HA VPN IPs are ephemeral and only known after the gateway
@@ -65,13 +65,11 @@ resource "linode_instance" "nva1" {
     }))
   }
 
-  # lifecycle: prevent_destroy = false — intentional nightly destroy pattern
-
   depends_on = [google_compute_ha_vpn_gateway.gateway]
 }
 
 # ============================================================
-# NVA-2 — Secondary NVA (BGP local-preference 100)
+# NVA-2 — Secondary NVA (BGP standby path, AS-path prepended)
 #
 # Same depends_on rationale as NVA-1: GCP IPs are ephemeral,
 # templatefile() must receive the freshly allocated IPs.
@@ -113,8 +111,6 @@ resource "linode_instance" "nva2" {
       }))
     }))
   }
-
-  # lifecycle: prevent_destroy = false — intentional nightly destroy pattern
 
   depends_on = [google_compute_ha_vpn_gateway.gateway]
 }

@@ -5,8 +5,6 @@
 resource "google_compute_network" "vpc" {
   name                    = "vpn-demo-vpc"
   auto_create_subnetworks = false
-
-  # lifecycle: prevent_destroy = false — intentional nightly destroy pattern
 }
 
 resource "google_compute_subnetwork" "subnet" {
@@ -268,8 +266,6 @@ resource "google_compute_instance" "probe" {
     email  = google_service_account.probe_sa.email
     scopes = ["cloud-platform"]
   }
-
-  # lifecycle: prevent_destroy = false — intentional nightly destroy pattern
 }
 
 # ============================================================
@@ -283,6 +279,9 @@ resource "google_compute_firewall" "allow_akamai_to_probe" {
   direction     = "INGRESS"
   source_ranges = ["10.10.0.0/16"]
 
+  # protocol = "icmp" with no type restriction allows all ICMP types,
+  # including type 3 (Fragmentation Needed) required for PMTUD signals
+  # from GCP back toward the NVAs.
   allow {
     protocol = "icmp"
   }

@@ -1,7 +1,9 @@
 demo.tfvars
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
 .last-outputs.json
 .venv/
 .env
+.DS_Store
