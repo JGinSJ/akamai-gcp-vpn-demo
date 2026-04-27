@@ -73,7 +73,7 @@ at night.
 
 ### GCP
 
-Enable required APIs:
+Enable required APIs (replace `YOUR_PROJECT_ID` with your GCP project ID):
 ```bash
 gcloud services enable compute.googleapis.com \
   servicenetworking.googleapis.com \
@@ -88,7 +88,7 @@ Set a budget alert so you are notified if the environment is left running:
 
 ### Akamai / Linode
 
-Export your API token:
+[Create a personal access token](https://www.linode.com/docs/products/tools/api/guides/manage-api-tokens/) in Akamai Cloud Manager (read/write on Linodes, VPCs, and Firewalls is sufficient), then export it:
 ```bash
 export LINODE_TOKEN=<your-token>
 ```
@@ -101,8 +101,6 @@ export LINODE_TOKEN=<your-token>
    ```bash
    ssh-keygen -t ed25519 -f ~/.ssh/vpn-demo-key -C vpn-demo
    ```
-   The public key is hardcoded in `main_akamai.tf` and `templates/cloud-init.yaml.tpl`.
-   If you generate a new key, update both files with the new public key.
 
 2. **Copy and fill in tfvars:**
    ```bash
@@ -110,8 +108,9 @@ export LINODE_TOKEN=<your-token>
    ```
    Edit `demo.tfvars` — required values:
    - `gcp_project_id` — your GCP project
-   - `admin_cidr` — your workstation IP as `x.x.x.x/32`
+   - `admin_cidr` — your workstation IP as `x.x.x.x/32` (find it: `curl -s https://checkip.amazonaws.com`)
    - `ipsec_psk` — generate with `openssl rand -base64 32`
+   - `ssh_public_key` — paste the contents of `~/.ssh/vpn-demo-key.pub`
 
 3. **Make scripts executable:**
    ```bash
@@ -152,6 +151,11 @@ export LINODE_TOKEN=<your-token>
 
 Run these steps in order after `demo-up.sh`. Allow 8–10 minutes post-apply before
 starting. SSH uses the key loaded by `demo-up.sh`; no password required.
+
+Set a shell variable for your project ID (used in several commands below):
+```bash
+PROJECT=$(grep 'gcp_project_id' demo.tfvars | awk -F'"' '{print $2}')
+```
 
 ### 1. Verify IPsec tunnels on NVA-1
 
@@ -209,7 +213,7 @@ Expected: neighbors `169.254.101.2` and `169.254.101.6`, both `Established`.
 ```bash
 gcloud compute routers get-status vpn-demo-router \
   --region=us-central1 \
-  --project=YOUR_PROJECT_ID \
+  --project=$PROJECT \
   --format="json" | jq '.result.bgpPeerStatus[] | {name,status,advertisedRoutes}'
 ```
 
@@ -239,7 +243,7 @@ Expected: two rules each — one per xfrmi interface — with `--set-mss 1350`.
 gcloud compute ssh vpn-demo-probe \
   --zone=us-central1-a \
   --tunnel-through-iap \
-  --project=YOUR_PROJECT_ID \
+  --project=$PROJECT \
   -- iperf3 -s -p 5201
 ```
 
@@ -277,7 +281,7 @@ systemctl stop strongswan
 
 # Step 4: Confirm GCP now routes via NVA-2 only
 gcloud compute routers get-status vpn-demo-router \
-  --region=us-central1 --project=YOUR_PROJECT_ID \
+  --region=us-central1 --project=$PROJECT \
   --format="json" | jq '.result.bgpPeerStatus[] | {name,status}'
 
 # Step 5: Restore NVA-1 — traffic shifts back automatically
@@ -289,10 +293,10 @@ systemctl start strongswan
 
 ```bash
 gcloud compute ssh vpn-demo-probe \
-  --zone=us-central1-a --tunnel-through-iap --project=YOUR_PROJECT_ID \
+  --zone=us-central1-a --tunnel-through-iap --project=$PROJECT \
   -- curl -s --resolve bigquery.googleapis.com:443:10.20.2.100 \
        -H "Authorization: Bearer $(gcloud auth print-access-token)" \
-       https://bigquery.googleapis.com/bigquery/v2/projects/YOUR_PROJECT_ID/datasets
+       https://bigquery.googleapis.com/bigquery/v2/projects/$PROJECT/datasets
 ```
 
 ---
@@ -322,13 +326,13 @@ gcloud dns managed-zones create googleapis-private \
   --dns-name="googleapis.com." \
   --visibility=private \
   --networks=vpn-demo-vpc \
-  --project=YOUR_PROJECT_ID
+  --project=$PROJECT
 
 gcloud dns record-sets create "*.googleapis.com." \
   --zone=googleapis-private \
   --type=A --ttl=300 \
   --rrdatas=10.20.2.100 \
-  --project=YOUR_PROJECT_ID
+  --project=$PROJECT
 ```
 
 ---

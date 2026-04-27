@@ -43,11 +43,12 @@ resource "linode_instance" "nva1" {
     subnet_id = linode_vpc_subnet.subnet.id
   }
 
-  authorized_keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGBpz8IlR05L2oqDoujG2hhlQ1ECNjcv3DaN5YclbRCY vpn-demo"]
+  authorized_keys = [var.ssh_public_key]
 
   metadata {
     user_data = base64encode(templatefile("${path.module}/templates/cloud-init.yaml.tpl", {
-      hostname = "akamai-nva-1-primary"
+      hostname       = "akamai-nva-1-primary"
+      ssh_public_key = var.ssh_public_key
       nva_setup_script = base64encode(templatefile("${path.module}/templates/nva-setup.sh.tpl", {
         gcp_vpn_ip_0      = google_compute_ha_vpn_gateway.gateway.vpn_interfaces[0].ip_address
         gcp_vpn_ip_1      = google_compute_ha_vpn_gateway.gateway.vpn_interfaces[1].ip_address
@@ -90,11 +91,12 @@ resource "linode_instance" "nva2" {
     subnet_id = linode_vpc_subnet.subnet.id
   }
 
-  authorized_keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGBpz8IlR05L2oqDoujG2hhlQ1ECNjcv3DaN5YclbRCY vpn-demo"]
+  authorized_keys = [var.ssh_public_key]
 
   metadata {
     user_data = base64encode(templatefile("${path.module}/templates/cloud-init.yaml.tpl", {
-      hostname = "akamai-nva-2-secondary"
+      hostname       = "akamai-nva-2-secondary"
+      ssh_public_key = var.ssh_public_key
       nva_setup_script = base64encode(templatefile("${path.module}/templates/nva-setup.sh.tpl", {
         gcp_vpn_ip_0      = google_compute_ha_vpn_gateway.gateway.vpn_interfaces[0].ip_address
         gcp_vpn_ip_1      = google_compute_ha_vpn_gateway.gateway.vpn_interfaces[1].ip_address

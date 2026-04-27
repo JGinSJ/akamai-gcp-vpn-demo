@@ -19,3 +19,7 @@ admin_cidr = "1.2.3.4/32"
 # Generate a strong key: openssl rand -base64 32
 # NEVER commit the real value of this file to version control
 ipsec_psk = "REPLACE_WITH_STRONG_PSK"
+
+# SSH public key to authorize on NVA instances
+# Paste the full contents of ~/.ssh/vpn-demo-key.pub
+ssh_public_key = "ssh-ed25519 AAAA... vpn-demo"

@@ -31,3 +31,8 @@ variable "ipsec_psk" {
   sensitive   = true
   description = "IKEv2 pre-shared key used for all 4 IPsec tunnels. Generate with: openssl rand -base64 32"
 }
+
+variable "ssh_public_key" {
+  type        = string
+  description = "SSH public key to authorize on NVA instances. Paste the contents of ~/.ssh/vpn-demo-key.pub"
+}
